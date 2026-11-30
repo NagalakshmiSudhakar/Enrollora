@@ -35,9 +35,17 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         modelBuilder.Entity<Student>()
             .ToTable(t => t.HasCheckConstraint("CK_Students_Age", "[Age] >= 17 AND [Age] <= 60"));
 
+        /*
+        
         modelBuilder.Entity<Student>()
             .ToTable(t => t.HasCheckConstraint("CK_Students_CGPA", "[CGPA] >= 0 AND [CGPA] <= 10"));
-
+        
+        */
+        modelBuilder.Entity<Student>()
+                .ToTable(t => t.HasCheckConstraint(
+                    "CK_Students_CGPA",
+                    "CAST([CGPA] AS REAL) >= 0 AND CAST([CGPA] AS REAL) <= 10"));
+       
         modelBuilder.Entity<Course>()
             .ToTable(t => t.HasCheckConstraint("CK_Courses_Capacity", "[Capacity] > 0"));
 
