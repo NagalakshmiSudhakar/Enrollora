@@ -4,6 +4,8 @@ using Enrollora.Api.Repositories;
 using Enrollora.Api.Services;
 using Moq;
 using Xunit;
+using System.ComponentModel.DataAnnotations;
+using Enrollora.Api.DTOs;
 
 namespace Enrollora.Tests.UnitTests.Services;
 
@@ -71,5 +73,43 @@ public class CourseServiceTests
         repository.Verify(
             x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    // UT05 – Course request validation using [Theory]
+
+    [Theory]
+    [InlineData("", "3 Months", 10000, 30)]
+    [InlineData("Valid Course", "", 10000, 30)]
+    [InlineData("Valid Course", "3 Months", -100, 30)]
+    [InlineData("Valid Course", "3 Months", 10000, 0)]
+    [InlineData("Valid Course", "3 Months", 10000, 100001)]
+    public void SaveCourseRequest_WithInvalidValues_ShouldFailValidation(
+    string courseName,
+    string duration,
+    decimal fees,
+    int capacity)
+    {
+        // Arrange
+        var request = new SaveCourseRequest
+        {
+            CourseName = courseName,
+            Duration = duration,
+            Fees = fees,
+            Capacity = capacity
+        };
+
+        var context = new ValidationContext(request);
+        var results = new List<ValidationResult>();
+
+        // Act
+        var isValid = Validator.TryValidateObject(
+            request,
+            context,
+            results,
+            validateAllProperties: true);
+
+        // Assert
+        Assert.False(isValid);
+        Assert.NotEmpty(results);
     }
 }
