@@ -98,5 +98,9 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
-await DbSeeder.SeedAsync(app.Services, app.Configuration);
+if (!app.Environment.IsEnvironment("Testing"))
+    await DbSeeder.SeedAsync(app.Services, app.Configuration);
+
 app.Run();
+
+public partial class Program { }
